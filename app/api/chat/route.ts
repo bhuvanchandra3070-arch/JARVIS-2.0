@@ -5,7 +5,7 @@ export const dynamic = "force-dynamic";
 
 const LOCAL_HOST = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/;
 const LOCAL_ORIGIN = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/;
-const MODEL = process.env.OLLAMA_MODEL || "qwen3:4b";
+const MODEL = process.env.OLLAMA_MODEL || "qwen3:4b-instruct";
 const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-3.8-flash";
 const OLLAMA_CHAT_URL = "http://127.0.0.1:11434/api/chat";
 const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
@@ -69,7 +69,7 @@ export async function POST(req: Request) {
       method: "POST",
       headers: { "content-type": "application/json" },
       cache: "no-store",
-      signal: AbortSignal.timeout(45_000),
+      signal: AbortSignal.timeout(120_000),
       body: JSON.stringify({
         model: MODEL,
         messages: [
