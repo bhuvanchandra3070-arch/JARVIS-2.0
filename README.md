@@ -22,7 +22,7 @@ Open `http://localhost:3000` in Chrome or Edge. The server binds to `127.0.0.1` 
 
 ## Local language model
 
-Chat fallback uses Ollama locally at `127.0.0.1:11434`; the default model is `qwen3:4b`. Install/open the Ollama app, then run `ollama pull qwen3:4b` in PowerShell to download the model (about 2.5 GB). No sign-in or API key is needed for local use. Qwen3 supports Telugu among 100+ languages and dialects. Set `OLLAMA_MODEL` in `.env.local` if you use another installed model. Local Ollama is not exposed to the internet. If it is offline, Jarvis uses basic rule-based replies.
+Chat fallback uses Ollama locally at `127.0.0.1:11434`; the default model is `qwen3:4b-instruct`. Install/open the Ollama app, then run `ollama pull qwen3:4b-instruct` in PowerShell to download the model (about 2.5 GB). No sign-in or API key is needed for local use. Qwen3 supports Telugu among 100+ languages and dialects. Set `OLLAMA_MODEL` in `.env.local` if you use another installed model. Local Ollama is not exposed to the internet. If it is offline, Jarvis uses basic rule-based replies.
 
 Google Gemini cloud chat is optional. Choose **GOOGLE · GEMINI** in Jarvis and accept the disclosure before any chat text is sent to Google. To configure it, create a Gemini API key in Google AI Studio, copy `.env.example` to `.env.local`, and set `GEMINI_API_KEY`; restart Jarvis afterward. Keep `.env.local` private. The default model is `gemini-3.8-flash`. Cloud mode can incur charges if your account exceeds its free quota. The LLMs have no tools and cannot run PC or phone commands; those commands stay on the local allowlisted server.
 
