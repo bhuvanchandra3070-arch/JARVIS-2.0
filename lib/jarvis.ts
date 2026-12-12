@@ -1,7 +1,5 @@
 /**
- * Jarvis brain: a small local, rule-based responder with a dry, polite,
- * butler-like voice. No backend needed. Swap `reply()` for an API call
- * to connect a real LLM later.
+ * Rule-based fallback replies used when the local Ollama model is unavailable.
  */
 
 const pick = <T,>(items: T[]): T => items[Math.floor(Math.random() * items.length)];

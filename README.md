@@ -19,6 +19,12 @@ Open `http://localhost:3000` in Chrome or Edge. The server binds to `127.0.0.1` 
 - Press `V` or say “start vision” to start camera object detection. The browser will ask before using the camera; the model downloads on first use.
 - Press `G` to enable hand gestures. Camera access is required.
 
+## Local language model
+
+Chat fallback uses Ollama locally at `127.0.0.1:11434`; the default model is `llama3.2:3b`. Start the Ollama app before chatting. If you use another installed model, set `OLLAMA_MODEL` in the environment before starting Jarvis. Ollama is not exposed to the internet. If it is offline, Jarvis uses basic rule-based replies.
+
+Google Gemini cloud chat is optional. Choose **GOOGLE · GEMINI** in Jarvis and accept the disclosure before any chat text is sent to Google. To configure it, create a Gemini API key in Google AI Studio, copy `.env.example` to `.env.local`, and set `GEMINI_API_KEY`; restart Jarvis afterward. Keep `.env.local` private. The default model is `gemini-3.8-flash`. Cloud mode can incur charges if your account exceeds its free quota. The LLMs have no tools and cannot run PC or phone commands; those commands stay on the local allowlisted server.
+
 ## Windows commands
 
 Open approved apps and websites, search Google or YouTube, adjust volume/media, take screenshots, lock the PC, minimize windows, or read the battery. Shutdown and restart require a spoken confirmation and include a 15 second cancellation window. Commands are an allowlist in `lib/commands.ts`; there is no arbitrary shell command feature.
@@ -29,7 +35,7 @@ Android only. Install platform-tools and enable USB debugging on the phone, conn
 
 ## Limits
 
-The assistant's chat responses are rule based until an LLM backend is connected. Camera detection recognizes common objects, not faces or fine details. Device control only works when this server runs locally on the Windows PC; it cannot run from the public GitHub Pages host.
+Camera detection recognizes common objects, not faces or fine details. Device control only works when this server runs locally on the Windows PC; it cannot run from the public GitHub Pages host.
 
 ## Credits
 

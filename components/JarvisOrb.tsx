@@ -40,6 +40,7 @@ export default function JarvisOrb() {
   const [error, setError] = useState<string | null>(null);
   const [vision, setVision] = useState<CameraState>("off");
   const [wake, setWake] = useState(false);
+  const [chatProvider, setChatProvider] = useState<"ollama" | "gemini">("ollama");
 
   const [jState, setJState] = useState<"standby" | "listening" | "speaking">("standby");
   const [jInput, setJInput] = useState("");
@@ -128,7 +129,25 @@ export default function JarvisOrb() {
         } catch {
           /* server unreachable: fall through to chat */
         }
-        if (answer === null) answer = jarvisReply(text);
+        if (answer === null) {
+          try {
+            const res = await fetch("/api/chat", {
+              method: "POST",
+              headers: { "content-type": "application/json" },
+              body: JSON.stringify({ text, provider: chatProvider }),
+            });
+            const data = (await res.json()) as { reply?: unknown; error?: unknown };
+            if (res.ok && typeof data.reply === "string") {
+              answer = data.reply;
+            } else if (typeof data.error === "string") {
+              answer = data.error;
+            } else {
+              answer = `${jarvisReply(text)} ${chatProvider === "ollama" ? "Ollama is offline; start the Ollama app for local AI replies." : "Cloud reply failed; check Jarvis settings."}`;
+            }
+          } catch {
+            answer = `${jarvisReply(text)} ${chatProvider === "ollama" ? "Ollama is offline; start the Ollama app for local AI replies." : "Cloud reply failed; check Jarvis settings."}`;
+          }
+        }
       }
 
       const finalAnswer: string = answer ?? jarvisReply(text);
@@ -145,7 +164,7 @@ export default function JarvisOrb() {
         },
       );
     },
-    [startVision, stopVision],
+    [chatProvider, startVision, stopVision],
   );
 
   /* ——— one-shot mic ——— */
@@ -363,6 +382,24 @@ export default function JarvisOrb() {
             MIC
           </button>
         </form>
+        <div className="jarvis-form jarvis-provider" aria-label="Chat model">
+          <span>MODEL</span>
+          <button type="button" className="hud-btn" aria-pressed={chatProvider === "ollama"} onClick={() => setChatProvider("ollama")}>
+            LOCAL · OLLAMA
+          </button>
+          <button
+            type="button"
+            className="hud-btn"
+            aria-pressed={chatProvider === "gemini"}
+            onClick={() => {
+              if (chatProvider === "gemini") return;
+              const confirmed = window.confirm("Enable Google Gemini cloud chat? Your chat messages will be sent to Google. Free-tier data may be used to improve Google products. PC and phone commands remain local. Continue?");
+              if (confirmed) setChatProvider("gemini");
+            }}
+          >
+            GOOGLE · GEMINI
+          </button>
+        </div>
         <div className="jarvis-form">
           <button type="button" className="hud-btn" aria-pressed={wake} onClick={() => setWake((w) => !w)}>
             {wake ? "WAKE ON" : "WAKE OFF"}
