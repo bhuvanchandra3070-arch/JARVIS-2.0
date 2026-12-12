@@ -84,7 +84,17 @@ const ps = (script: string) =>
 /** Open a URL or URI with the default handler without any shell parsing. */
 const openUri = (uri: string) => exec("rundll32.exe", ["url.dll,FileProtocolHandler", uri]);
 
-const startApp = (target: string) => exec("cmd.exe", ["/c", "start", "", target]);
+const startApp = (target: string) =>
+  exec(
+    "powershell.exe",
+    [
+      "-NoProfile",
+      "-NonInteractive",
+      "-Command",
+      `Start-Process -FilePath '${target.replace(/'/g, "''")}'`,
+    ],
+    { timeout: 15000 },
+  );
 
 const adb = (...args: string[]) => exec(ADB, args, { timeout: 15000 });
 const adbShell = (...args: string[]) => adb("shell", ...args);
