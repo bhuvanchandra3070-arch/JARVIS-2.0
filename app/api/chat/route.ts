@@ -5,12 +5,12 @@ export const dynamic = "force-dynamic";
 
 const LOCAL_HOST = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/;
 const LOCAL_ORIGIN = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/;
-const MODEL = process.env.OLLAMA_MODEL || "llama3.2:3b";
+const MODEL = process.env.OLLAMA_MODEL || "qwen3:4b";
 const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-3.8-flash";
 const OLLAMA_CHAT_URL = "http://127.0.0.1:11434/api/chat";
 const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
 const SYSTEM_PROMPT =
-  "You are Jarvis, a concise and helpful assistant running locally on the user's Windows PC. Reply in the same language as the user; if they use Telugu or Telugu transliteration, try to reply naturally in that style. You have no tools and cannot execute commands or control devices. Approved PC and phone commands are handled separately by a local allowlist. Never claim to have performed a device action.";
+  "You are Jarvis, a concise and helpful assistant. Reply in the same language as the user; if they use Telugu or Telugu transliteration, reply naturally in Telugu, preferably using Telugu script. You have no tools and cannot execute commands or control devices. Approved PC and phone commands are handled separately by a local allowlist. Never claim to have performed a device action.";
 
 export async function POST(req: Request) {
   const host = req.headers.get("host") ?? "";
@@ -78,6 +78,7 @@ export async function POST(req: Request) {
         ],
         stream: false,
         keep_alive: "10m",
+        think: false,
         options: { temperature: 0.65, num_ctx: 4096 },
       }),
     });

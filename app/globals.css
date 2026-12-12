@@ -260,6 +260,7 @@ body {
   border-radius: 4px; color: #ffe9c2; font-family: "Courier New", monospace; font-size: 14px; outline: none;
 }
 .jarvis-form input:focus { border-color: #ffcc66; }
+.hud-select { min-height: 36px; padding: 0 8px; background: rgba(10, 5, 0, 0.8); border: 1px solid rgba(255, 170, 48, 0.4); border-radius: 4px; color: #ffe9c2; font: inherit; letter-spacing: inherit; }
 .jarvis-provider { align-items: center; flex-wrap: wrap; font-size: 10px; letter-spacing: 0.12em; }
 .jarvis-provider > span { opacity: 0.7; }
 .jarvis-provider .hud-btn[aria-pressed="true"] { border-color: #ffcc66; color: #ffcc66; }

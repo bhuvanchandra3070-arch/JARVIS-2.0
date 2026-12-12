@@ -22,6 +22,34 @@ const getRecognition = (): any => {
   return w.SpeechRecognition || w.webkitSpeechRecognition;
 };
 
+function normalizeVoiceCommand(input: string, pending?: Pending): string {
+  const q = input.trim().toLowerCase();
+  if (pending && /^(అవును|సరే|చేయి)$/.test(q)) return "confirm";
+  if (pending && /^(వద్దు|రద్దు|ఆపు)$/.test(q)) return "cancel shutdown";
+  const aliases: [RegExp, string][] = [
+    [/\b(?:volume|sound) penchu\b/i, "volume up"],
+    [/\b(?:volume|sound) tagginchu\b/i, "volume down"],
+    [/\b(?:computer|laptop|pc) lock che(?:y|yyi|yy)\b/i, "lock computer"],
+    [/\b(youtube|google|notepad) open che(?:y|yyi|yy)\b/i, "open $1"],
+    [/\b(?:screen ?shot|screenshot) teesuko\b/i, "take screenshot"],
+    [/\b(restart|shutdown) che(?:y|yyi|yy)\b/i, "$1"],
+    [/(?:వాల్యూమ్|సౌండ్).*(?:పెంచు|పెంచండి)/, "volume up"],
+    [/(?:వాల్యూమ్|సౌండ్).*(?:తగ్గించు|తగ్గించండి)/, "volume down"],
+    [/రీస్టార్ట్.*(?:చేయి|చేయండి|చెయ్యి)/, "restart"],
+    [/షట్.?డౌన్.*(?:చేయి|చేయండి|చెయ్యి)/, "shutdown"],
+    [/స్క్రీన్\s?షాట్.*(?:తీయి|తీసుకో|తీయండి)/, "take screenshot"],
+    [/యూట్యూబ్.*(?:ఓపెన్|తెరువు)/, "open youtube"],
+    [/(?:నోట్.?ప్యాడ్|నోట్స్).*(?:ఓపెన్|తెరువు)/, "open notepad"],
+    [/(?:ల్యాప్‌టాప్|కంప్యూటర్|పీసీ).*(?:లాక్|లాక్ చేయి)/, "lock computer"],
+    [/మినిమైజ్.*(?:అన్నీ|అల్)/, "minimize all"],
+    [/బ్యాటరీ.*(?:చెప్పు|చెక్|స్థాయి)/, "battery"],
+  ];
+  for (const [pattern, replacement] of aliases) {
+    if (pattern.test(q)) return q.replace(pattern, replacement);
+  }
+  return input;
+}
+
 export default function JarvisOrb() {
   const containerRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -41,6 +69,7 @@ export default function JarvisOrb() {
   const [vision, setVision] = useState<CameraState>("off");
   const [wake, setWake] = useState(false);
   const [chatProvider, setChatProvider] = useState<"ollama" | "gemini">("ollama");
+  const [voiceLanguage, setVoiceLanguage] = useState("te-IN");
 
   const [jState, setJState] = useState<"standby" | "listening" | "speaking">("standby");
   const [jInput, setJInput] = useState("");
@@ -119,7 +148,7 @@ export default function JarvisOrb() {
           const res = await fetch("/api/command", {
             method: "POST",
             headers: { "content-type": "application/json" },
-            body: JSON.stringify({ text, pending: pendingRef.current }),
+            body: JSON.stringify({ text: normalizeVoiceCommand(text, pendingRef.current), pending: pendingRef.current }),
           });
           if (res.ok) {
             const data = (await res.json()) as { handled: boolean; message: string; pending?: Pending };
@@ -179,14 +208,14 @@ export default function JarvisOrb() {
       return;
     }
     const r = new Rec();
-    r.lang = "en-US";
+    r.lang = voiceLanguage;
     r.onstart = () => setJState("listening");
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     r.onresult = (e: any) => void ask(e.results[0][0].transcript);
     r.onerror = () => setJState("standby");
     r.onend = () => setJState((s) => (s === "listening" ? "standby" : s));
     r.start();
-  }, [ask]);
+  }, [ask, voiceLanguage]);
 
   /* ——— always-listening wake word ("Jarvis, ...") ——— */
 
@@ -199,7 +228,7 @@ export default function JarvisOrb() {
       return;
     }
     const r = new Rec();
-    r.lang = "en-US";
+    r.lang = voiceLanguage;
     r.continuous = true;
     r.interimResults = false;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -209,7 +238,7 @@ export default function JarvisOrb() {
         if (!e.results[i].isFinal) continue;
         const t: string = e.results[i][0].transcript.trim();
         // Needs the wake word, except when a shutdown/restart confirmation is waiting.
-        if (/\bjarvis\b|\bjervis\b|\bservice\b/i.test(t) || pendingRef.current) {
+        if (/\bjarvis\b|\bjervis\b|\bservice\b|జార్విస్/i.test(t) || pendingRef.current) {
           void ask(t.replace(/\b(hey |ok |okay )?(jarvis|jervis)\b[,]?/i, ""));
         }
       }
@@ -240,7 +269,7 @@ export default function JarvisOrb() {
       }
       setJState("standby");
     };
-  }, [wake, ask]);
+  }, [wake, ask, voiceLanguage]);
 
   /* ——— orb scene + gestures ——— */
 
@@ -399,6 +428,13 @@ export default function JarvisOrb() {
           >
             GOOGLE · GEMINI
           </button>
+        </div>
+        <div className="jarvis-form jarvis-provider">
+          <label htmlFor="jarvis-voice-language">VOICE</label>
+          <select id="jarvis-voice-language" className="hud-select" value={voiceLanguage} onChange={(e) => setVoiceLanguage(e.target.value)}>
+            <option value="te-IN">TELUGU</option>
+            <option value="en-US">ENGLISH</option>
+          </select>
         </div>
         <div className="jarvis-form">
           <button type="button" className="hud-btn" aria-pressed={wake} onClick={() => setWake((w) => !w)}>

@@ -1,5 +1,5 @@
 /**
- * Rule-based fallback replies used when the local Ollama model is unavailable.
+ * Rule-based fallback replies used when a configured language model is unavailable.
  */
 
 const pick = <T,>(items: T[]): T => items[Math.floor(Math.random() * items.length)];
@@ -71,8 +71,7 @@ export function reply(input: string, now: Date = new Date()): string {
   }
 
   return pick([
-    `I heard "${input.trim()}", sir. I don't have a backend connected for that yet, but I'm ready to learn.`,
-    `Noted, sir. That is beyond my current local capabilities. Connect me to a language model and I'll be of far more use.`,
+    `I heard "${input.trim()}", sir. My AI model is offline, but I can still handle my approved device commands.`,
   ]);
 }
 
@@ -86,11 +85,15 @@ export function speak(text: string, onStart?: () => void, onEnd?: () => void): v
   synth.cancel();
   const u = new SpeechSynthesisUtterance(text);
   const voices = synth.getVoices();
-  const preferred =
-    voices.find((v) => /en-GB/i.test(v.lang) && /male|daniel|google uk english male/i.test(v.name)) ??
-    voices.find((v) => /en-GB/i.test(v.lang)) ??
-    voices.find((v) => /^en/i.test(v.lang));
+  const isTelugu = /[\u0C00-\u0C7F]/.test(text);
+  const targetLanguage = isTelugu ? "te-IN" : "en-GB";
+  const preferred = voices.find((v) => v.lang.toLowerCase() === targetLanguage.toLowerCase()) ??
+    (isTelugu ? voices.find((v) => v.lang.toLowerCase().startsWith("te")) :
+      voices.find((v) => /en-GB/i.test(v.lang) && /male|daniel|google uk english male/i.test(v.name)) ??
+      voices.find((v) => /en-GB/i.test(v.lang)) ??
+      voices.find((v) => /^en/i.test(v.lang)));
   if (preferred) u.voice = preferred;
+  u.lang = preferred?.lang ?? targetLanguage;
   u.rate = 0.95;
   u.pitch = 0.85;
   u.onstart = () => onStart?.();
